@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Key Hunt</title>
+<meta name="claude:search" content="A tiny top-down browser game where you walk around a tile map and collect five keys. Controlled with touch buttons or arrow keys.">
+<style>
+:root{--bg:#e8eef2;--ink:#14283a;--btn:#14283a;--btnink:#ffffff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c29;--ink:#e6eef5;--btn:#e6eef5;--btnink:#0f1c29;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c29;--ink:#e6eef5;--btn:#e6eef5;--btnink:#0f1c29;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,system-ui,sans-serif;text-align:center;padding:16px;user-select:none;-webkit-user-select:none}
+h1{margin:0 0 4px;font-size:1.5rem}
+canvas{width:100%;max-width:360px;border-radius:8px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-top:12px}
+button{height:56px;font-size:1.4rem;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);touch-action:manipulation}
+</style>
+</head>
+<body>
+<h1>Key Hunt</h1>
+<p id="msg" aria-live="polite">Collect all 5 keys</p>
+<canvas id="c" width="360" height="360"></canvas>
+<div class="pad">
+<span></span><button data-d="0,-1" aria-label="Up">▲</button><span></span>
+<button data-d="-1,0" aria-label="Left">◀</button><button id="again" aria-label="Restart">↻</button><button data-d="1,0" aria-label="Right">▶</button>
+<span></span><button data-d="0,1" aria-label="Down">▼</button><span></span>
+</div>
+<script>
+const map=["#########","#...#..K#","#.#.#.#.#","#K#...#.#","#.###.#.#","#...K.#.#","###.###.#","#K....#K#","#########"];
+const g=document.getElementById("c").getContext("2d"),msg=document.getElementById("msg");
+let p,keys,steps;
+function reset(){p={x:1,y:1};steps=0;keys=new Set();map.forEach((r,y)=>[...r].forEach((t,x)=>{if(t==="K")keys.add(x+","+y)}));msg.textContent="Collect all 5 keys";draw()}
+function draw(){
+map.forEach((r,y)=>[...r].forEach((t,x)=>{g.fillStyle=t==="#"?"#2f5d62":"#f2e8c9";g.fillRect(x*40,y*40,40,40);
+if(keys.has(x+","+y)){g.fillStyle="#d98a00";g.beginPath();g.arc(x*40+15,y*40+20,8,0,7);g.fill();g.fillRect(x*40+20,y*40+17,14,6);g.fillRect(x*40+29,y*40+22,5,6)}}));
+g.fillStyle="#c23b4e";g.beginPath();g.arc(p.x*40+20,p.y*40+20,14,0,7);g.fill()}
+function move(dx,dy){
+if(!keys.size||map[p.y+dy][p.x+dx]==="#")return;
+p.x+=dx;p.y+=dy;steps++;
+if(keys.delete(p.x+","+p.y))msg.textContent=keys.size?keys.size+" keys left":"You won in "+steps+" steps!";
+draw()}
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>move(...b.dataset.d.split(",").map(Number)));
+document.getElementById("again").onclick=reset;
+onkeydown=e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();move(...d)}};
+reset();
+</script>
+</body>
+</html>
